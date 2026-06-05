@@ -1,0 +1,1470 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Payment Gateway</title>
+  <style>
+    :root {
+      --ink: #18202d;
+      --muted: #667085;
+      --line: #d9dee8;
+      --panel: #ffffff;
+      --page: #f5f7fb;
+      --soft: #eef3f8;
+      --accent: #0f766e;
+      --accent-2: #2563eb;
+      --warn: #b45309;
+      --danger: #b42318;
+      --good: #15803d;
+      --shadow: 0 8px 24px rgba(24, 32, 45, 0.08);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: var(--page);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      letter-spacing: 0;
+    }
+
+    button, input, select, textarea { font: inherit; }
+
+    .shell {
+      display: grid;
+      grid-template-columns: 248px minmax(0, 1fr);
+      min-height: 100vh;
+    }
+
+    aside {
+      background: #101828;
+      color: #e4e7ec;
+      padding: 18px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 8px 14px;
+      border-bottom: 1px solid rgba(255,255,255,0.12);
+    }
+
+    .mark {
+      width: 32px;
+      height: 32px;
+      display: grid;
+      place-items: center;
+      background: #14b8a6;
+      color: #052b27;
+      font-weight: 800;
+    }
+
+    .brand strong { display: block; font-size: 14px; }
+    .brand span { color: #98a2b3; font-size: 12px; }
+
+    nav {
+      display: grid;
+      gap: 4px;
+    }
+
+    .nav-item {
+      width: 100%;
+      min-height: 40px;
+      padding: 9px 10px;
+      border: 0;
+      background: transparent;
+      color: #d0d5dd;
+      text-align: left;
+      cursor: pointer;
+      display: grid;
+      grid-template-columns: 24px 1fr auto;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .nav-item:hover,
+    .nav-item.active {
+      background: rgba(255,255,255,0.09);
+      color: #ffffff;
+    }
+
+    .nav-item .status {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #475467;
+    }
+
+    .nav-item.done .status { background: #22c55e; }
+    .nav-item.warn .status { background: #f59e0b; }
+
+    .aside-footer {
+      margin-top: auto;
+      padding: 12px;
+      border: 1px solid rgba(255,255,255,0.14);
+      color: #cbd5e1;
+      font-size: 12px;
+      line-height: 1.45;
+    }
+
+    main {
+      display: grid;
+      grid-template-rows: auto 1fr;
+      min-width: 0;
+    }
+
+    header {
+      background: var(--panel);
+      border-bottom: 1px solid var(--line);
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .title h1 {
+      margin: 0;
+      font-size: 20px;
+      line-height: 1.2;
+      font-weight: 750;
+    }
+
+    .title p {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .btn {
+      min-height: 36px;
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--ink);
+      padding: 8px 12px;
+      cursor: pointer;
+    }
+
+    .btn.primary {
+      border-color: var(--accent);
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .btn.icon {
+      width: 36px;
+      padding: 0;
+      display: grid;
+      place-items: center;
+    }
+
+    .content {
+      padding: 20px 24px 28px;
+      overflow: auto;
+    }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 340px;
+      gap: 18px;
+      align-items: start;
+    }
+
+    .section {
+      display: none;
+      gap: 16px;
+    }
+
+    .section.active { display: grid; }
+
+    .band,
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      box-shadow: var(--shadow);
+    }
+
+    .band {
+      padding: 18px;
+    }
+
+    .panel {
+      padding: 14px;
+    }
+
+    .band-title,
+    .panel-title {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    h2, h3 {
+      margin: 0;
+      line-height: 1.25;
+    }
+
+    h2 { font-size: 17px; }
+    h3 { font-size: 14px; }
+
+    .hint {
+      color: var(--muted);
+      font-size: 13px;
+      margin: 3px 0 0;
+      line-height: 1.45;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    label {
+      display: grid;
+      gap: 6px;
+      color: #344054;
+      font-size: 12px;
+      font-weight: 650;
+    }
+
+    input, select, textarea {
+      min-height: 38px;
+      border: 1px solid #cfd6e3;
+      background: #fff;
+      color: var(--ink);
+      padding: 8px 10px;
+      width: 100%;
+    }
+
+    textarea { min-height: 84px; resize: vertical; }
+
+    .entity-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(180px, 1fr));
+      gap: 12px;
+    }
+
+    .entity {
+      border: 1px solid var(--line);
+      background: #fff;
+    }
+
+    .entity header {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--line);
+      background: var(--soft);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .entity header strong { font-size: 14px; }
+    .entity ul {
+      margin: 0;
+      padding: 8px 12px 12px;
+      list-style: none;
+      display: grid;
+      gap: 7px;
+      color: #475467;
+      font-size: 12px;
+    }
+
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 26px;
+      padding: 3px 8px;
+      border: 1px solid #cdd6e3;
+      background: #f8fafc;
+      color: #344054;
+      font-size: 12px;
+    }
+
+    .chip.good { border-color: #bbf7d0; background: #f0fdf4; color: #166534; }
+    .chip.warn { border-color: #fed7aa; background: #fff7ed; color: #9a3412; }
+    .chip.info { border-color: #bfdbfe; background: #eff6ff; color: #1d4ed8; }
+
+    .table {
+      border: 1px solid var(--line);
+      overflow: hidden;
+    }
+
+    .row {
+      display: grid;
+      grid-template-columns: 1.1fr 1.8fr 1fr 0.8fr;
+      gap: 10px;
+      padding: 10px 12px;
+      border-top: 1px solid var(--line);
+      align-items: center;
+      font-size: 13px;
+      background: #fff;
+    }
+
+    .row:first-child {
+      border-top: 0;
+      background: var(--soft);
+      color: #475467;
+      font-weight: 700;
+      font-size: 12px;
+    }
+
+    .flow {
+      min-height: 330px;
+      border: 1px solid var(--line);
+      background:
+        linear-gradient(#edf1f7 1px, transparent 1px),
+        linear-gradient(90deg, #edf1f7 1px, transparent 1px);
+      background-size: 28px 28px;
+      padding: 22px;
+      display: grid;
+      grid-template-columns: repeat(5, minmax(120px, 1fr));
+      gap: 14px;
+      align-items: center;
+    }
+
+    .step {
+      min-height: 78px;
+      background: #fff;
+      border: 1px solid #b7c3d6;
+      padding: 10px;
+      position: relative;
+      display: grid;
+      align-content: center;
+      gap: 5px;
+      box-shadow: 0 4px 12px rgba(24, 32, 45, 0.07);
+    }
+
+    .step:after {
+      content: ">";
+      position: absolute;
+      right: -13px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--accent-2);
+      font-weight: 800;
+    }
+
+    .step:nth-child(5):after,
+    .step:last-child:after { display: none; }
+    .step strong { font-size: 13px; }
+    .step span { font-size: 11px; color: var(--muted); }
+
+    .api-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .api {
+      display: grid;
+      grid-template-columns: 72px minmax(0, 1fr) 132px;
+      align-items: center;
+      gap: 10px;
+      border: 1px solid var(--line);
+      background: #fff;
+      padding: 10px;
+      font-size: 13px;
+    }
+
+    .method {
+      min-height: 28px;
+      display: grid;
+      place-items: center;
+      background: #ecfdf3;
+      color: #027a48;
+      font-weight: 800;
+    }
+
+    .method.get { background: #eff6ff; color: #1d4ed8; }
+
+    pre {
+      margin: 0;
+      padding: 14px;
+      background: #111827;
+      color: #d1fae5;
+      overflow: auto;
+      min-height: 520px;
+      font-size: 12px;
+      line-height: 1.55;
+      white-space: pre-wrap;
+    }
+
+    .mapping {
+      display: grid;
+      gap: 10px;
+    }
+
+    .map-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 28px minmax(0, 1fr);
+      gap: 10px;
+      align-items: center;
+      padding: 10px;
+      border: 1px solid var(--line);
+      background: #fff;
+      font-size: 13px;
+    }
+
+    .metric-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .metric {
+      background: #fff;
+      border: 1px solid var(--line);
+      padding: 10px;
+    }
+
+    .metric strong {
+      display: block;
+      font-size: 22px;
+      line-height: 1;
+    }
+
+    .metric span {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .timeline {
+      display: grid;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .log {
+      display: grid;
+      grid-template-columns: 16px 1fr;
+      gap: 8px;
+      font-size: 12px;
+      color: #475467;
+      line-height: 1.4;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      margin-top: 3px;
+      border-radius: 50%;
+      background: var(--good);
+    }
+
+    .split {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 14px;
+    }
+
+    .pipeline-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .layer-card {
+      position: relative;
+      min-height: 190px;
+      border: 1px solid var(--line);
+      background: #fff;
+      padding: 12px;
+      display: grid;
+      gap: 9px;
+      align-content: start;
+    }
+
+    .layer-card:before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 4px;
+      background: var(--accent-2);
+    }
+
+    .layer-card.running:before { background: var(--warn); }
+    .layer-card.review:before { background: var(--accent); }
+
+    .layer-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      align-items: flex-start;
+    }
+
+    .layer-head strong { font-size: 13px; line-height: 1.25; }
+
+    .layer-drill {
+      border: 1px solid #bbf7d0;
+      background: #f0fdf4;
+      color: #166534;
+      padding: 5px 10px;
+      cursor: pointer;
+    }
+
+    .layer-drill:hover {
+      background: #dcfce7;
+    }
+
+    .layer-card p {
+      margin: 0;
+      color: #475467;
+      font-size: 12px;
+      line-height: 1.4;
+    }
+
+    .layer-output {
+      display: grid;
+      gap: 6px;
+      padding: 8px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      font-size: 12px;
+      color: #344054;
+    }
+
+    .role-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    .progress-track {
+      height: 8px;
+      background: #e5e7eb;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+    }
+
+    .detail-panel {
+      display: none;
+    }
+
+    .detail-panel.active {
+      display: grid;
+      gap: 14px;
+    }
+
+    .detail-metrics {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .detail-table {
+      display: grid;
+      border: 1px solid var(--line);
+      overflow: hidden;
+    }
+
+    .table-scroll {
+      overflow-x: auto;
+      border: 1px solid var(--line);
+    }
+
+    .table-scroll .detail-table {
+      min-width: 760px;
+      border: 0;
+    }
+
+    .detail-row {
+      display: grid;
+      grid-template-columns: 90px minmax(220px, 1.5fr) minmax(260px, 1.8fr) 120px;
+      gap: 14px;
+      padding: 12px 14px;
+      border-top: 1px solid var(--line);
+      background: #fff;
+      font-size: 13px;
+      align-items: start;
+      line-height: 1.45;
+    }
+
+    .detail-row:first-child {
+      border-top: 0;
+      background: var(--soft);
+      color: #475467;
+      font-weight: 700;
+    }
+
+    .compact-row {
+      grid-template-columns: minmax(120px, 1fr) 80px minmax(230px, 2fr) 100px;
+    }
+
+    .artifact-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .layer-output span {
+      overflow-wrap: anywhere;
+    }
+
+    .full-span {
+      grid-column: 1 / -1;
+    }
+
+    .graph-wrap {
+      border: 1px solid var(--line);
+      background: #f8fafc;
+      overflow: auto;
+      padding: 10px;
+    }
+
+    .kg-svg {
+      min-width: 920px;
+      width: 100%;
+      height: 520px;
+      display: block;
+    }
+
+    .kg-link {
+      stroke: #94a3b8;
+      stroke-width: 2;
+      marker-end: url(#arrow);
+    }
+
+    .kg-node rect {
+      stroke: #cbd5e1;
+      stroke-width: 1;
+      fill: #fff;
+    }
+
+    .kg-node.intent rect { fill: #ecfdf3; stroke: #86efac; }
+    .kg-node.requirement rect { fill: #eff6ff; stroke: #93c5fd; }
+    .kg-node.rule rect { fill: #fff7ed; stroke: #fdba74; }
+    .kg-node.api rect { fill: #f5f3ff; stroke: #c4b5fd; }
+    .kg-node.schema rect { fill: #f8fafc; stroke: #cbd5e1; }
+    .kg-node.test rect { fill: #f0fdf4; stroke: #bbf7d0; }
+    .kg-node text {
+      fill: var(--ink);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .kg-node .small {
+      fill: #475467;
+      font-size: 10px;
+      font-weight: 500;
+    }
+
+    .pmodel-preview {
+      min-height: 360px;
+      background: #0f172a;
+      color: #dbeafe;
+    }
+
+    .generation-flow {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .generation-step {
+      border: 1px solid var(--line);
+      background: #fff;
+      padding: 12px;
+      display: grid;
+      gap: 7px;
+      font-size: 12px;
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+
+    .generation-step strong {
+      font-size: 13px;
+    }
+
+    @media (max-width: 1040px) {
+      .shell { grid-template-columns: 1fr; }
+      aside {
+        position: sticky;
+        top: 0;
+        z-index: 5;
+        padding: 10px;
+      }
+      .brand, .aside-footer { display: none; }
+      nav { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      .nav-item { grid-template-columns: 20px 1fr; }
+      .nav-item .status { display: none; }
+      .workspace, .split, .pipeline-grid, .detail-metrics, .artifact-grid, .generation-flow { grid-template-columns: 1fr; }
+      .entity-grid, .grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .flow { grid-template-columns: repeat(2, minmax(120px, 1fr)); }
+      .step:after { display: none; }
+    }
+
+    @media (max-width: 680px) {
+      header { align-items: stretch; flex-direction: column; }
+      .content { padding: 14px; }
+      nav { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid-2, .grid-3, .entity-grid, .metric-grid { grid-template-columns: 1fr; }
+      .row, .detail-row { grid-template-columns: 1fr; }
+      .api, .map-row { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <aside>
+      <div class="brand">
+        <div class="mark">IR</div>
+        <div>
+          <strong>Payment Gateway</strong>
+          <span>Greenfield to ClearPath</span>
+        </div>
+      </div>
+
+      <nav aria-label="Designer sections">
+        <button class="nav-item active done" data-target="setup" title="Application setup"><span>01</span><span>Application</span><i class="status"></i></button>
+        <button class="nav-item done" data-target="domain" title="Domain model"><span>02</span><span>Domain</span><i class="status"></i></button>
+        <button class="nav-item done" data-target="rules" title="Business rules"><span>03</span><span>Rules</span><i class="status"></i></button>
+        <button class="nav-item done" data-target="workflow" title="Workflow designer"><span>04</span><span>Workflow</span><i class="status"></i></button>
+        <button class="nav-item done" data-target="apis" title="API designer"><span>05</span><span>APIs</span><i class="status"></i></button>
+        <button class="nav-item warn" data-target="ir" title="Generated IR"><span>06</span><span>IR Review</span><i class="status"></i></button>
+        <button class="nav-item done" data-target="mapping" title="ClearPath mapping"><span>07</span><span>Mapping</span><i class="status"></i></button>
+        <button class="nav-item warn" data-target="pipeline" title="Delivery pipeline"><span>08</span><span>Pipeline</span><i class="status"></i></button>
+      </nav>
+
+      <div class="aside-footer">
+        The analyst works in business concepts. AB Suite, DMSII, ePortal, and MCP details stay explainable but generated.
+      </div>
+    </aside>
+
+    <main>
+      <header>
+        <div class="title">
+          <h1 id="page-title">Payment Gateway</h1>
+          <p id="page-subtitle">Define the application once, then generate canonical IR and ClearPath-ready mappings.</p>
+        </div>
+        <div class="actions">
+          <button class="btn icon" title="Undo" aria-label="Undo">U</button>
+          <button class="btn icon" title="Validate" aria-label="Validate">V</button>
+          <button class="btn">Save Draft</button>
+          <button class="btn primary" id="generate">Generate IR</button>
+        </div>
+      </header>
+
+      <div class="content">
+        <div class="workspace">
+          <div>
+            <section id="setup" class="section active">
+              <div class="band">
+                <div class="band-title">
+                  <div>
+                    <h2>Application Setup</h2>
+                    <p class="hint">Capture the business intent, operating profile, runtime target, and risk posture.</p>
+                  </div>
+                  <span class="chip good">Ready</span>
+                </div>
+                <div class="grid-2">
+                  <label>Application Name<input value="Payment Gateway" /></label>
+                  <label>Business Domain<select><option>Payments</option><option>Banking</option><option>Insurance</option></select></label>
+                  <label>Application Type<select><option>Transaction Processing</option><option>Case Management</option><option>Servicing Portal</option></select></label>
+                  <label>Target Runtime<select><option>ClearPath MCP</option><option>Hybrid MCP + Cloud Services</option></select></label>
+                  <label>SLA<select><option>99.99%</option><option>99.9%</option><option>Business hours</option></select></label>
+                  <label>Data Sensitivity<select><option>High - PII and financial records</option><option>Moderate</option><option>Internal</option></select></label>
+                </div>
+              </div>
+
+              <div class="band">
+                <div class="band-title">
+                  <div>
+                    <h2>Business Intent</h2>
+                    <p class="hint">The AI assist panel uses this to suggest entities, rules, APIs, and events.</p>
+                  </div>
+                  <button class="btn">Suggest Model</button>
+                </div>
+                <textarea>I want to build a payment gateway. Merchants should accept customer payments, authorize payment methods, check transaction status, issue refunds, and receive settlement events.</textarea>
+              </div>
+            </section>
+
+            <section id="domain" class="section">
+              <div class="band">
+                <div class="band-title">
+                  <div>
+                    <h2>Domain Model Designer</h2>
+                    <p class="hint">Entities are expressed as business objects; technical storage structures are generated later.</p>
+                  </div>
+                  <button class="btn">Add Entity</button>
+                </div>
+                <div class="entity-grid">
+                  <article class="entity"><header><strong>Merchant</strong><span class="chip good">Core</span></header><ul><li>merchantId: string</li><li>displayName: string</li><li>status: enum</li><li>riskTier: enum</li></ul></article>
+                  <article class="entity"><header><strong>PaymentMethod</strong><span class="chip info">Tokenized</span></header><ul><li>methodId: string</li><li>customerId: string</li><li>type: enum</li><li>token: string</li></ul></article>
+                  <article class="entity"><header><strong>Payment</strong><span class="chip good">Core</span></header><ul><li>paymentId: string</li><li>merchantId: string</li><li>amount: decimal</li><li>status: enum</li></ul></article>
+                  <article class="entity"><header><strong>Refund</strong><span class="chip warn">Review</span></header><ul><li>refundId: string</li><li>paymentId: string</li><li>amount: decimal</li><li>reasonCode: enum</li></ul></article>
+                  <article class="entity"><header><strong>Settlement</strong><span class="chip info">Evented</span></header><ul><li>settlementId: string</li><li>paymentId: string</li><li>postedAt: datetime</li><li>channel: enum</li></ul></article>
+                  <article class="entity"><header><strong>Authorization</strong><span class="chip good">Required</span></header><ul><li>authorizationId: string</li><li>paymentId: string</li><li>result: enum</li><li>authorizedAt: datetime</li></ul></article>
+                </div>
+              </div>
+
+              <div class="band">
+                <div class="band-title"><h2>Relationships</h2><button class="btn">Add Relationship</button></div>
+                <div class="chip-row">
+                  <span class="chip">Merchant receives many Payments</span>
+                  <span class="chip">Payment uses one PaymentMethod</span>
+                  <span class="chip">Payment has one Authorization</span>
+                  <span class="chip">Payment may have one Refund</span>
+                  <span class="chip">Payment creates Settlement</span>
+                </div>
+              </div>
+            </section>
+
+            <section id="rules" class="section">
+              <div class="band">
+                <div class="band-title">
+                  <div>
+                    <h2>Business Rule Designer</h2>
+                    <p class="hint">Rules are deterministic records first; AI can suggest and explain but does not become the source of truth.</p>
+                  </div>
+                  <button class="btn">Add Rule</button>
+                </div>
+                <div class="table">
+                  <div class="row"><span>Rule</span><span>Condition</span><span>Action</span><span>Audit</span></div>
+                  <div class="row"><strong>Positive Payment</strong><span>Payment.amount &gt; 0</span><span class="chip good">Accept else Reject</span><span>Yes</span></div>
+                  <div class="row"><strong>Active Merchant</strong><span>Merchant.status = ACTIVE</span><span class="chip warn">Reject Payment</span><span>Yes</span></div>
+                  <div class="row"><strong>Supported Method</strong><span>PaymentMethod.type is supported</span><span class="chip warn">Reject Payment</span><span>Yes</span></div>
+                  <div class="row"><strong>Refund Cap</strong><span>Refund.amount &lt;= Payment.amount</span><span class="chip warn">Reject Refund</span><span>Yes</span></div>
+                </div>
+              </div>
+            </section>
+
+            <section id="workflow" class="section">
+              <div class="band">
+                <div class="band-title">
+                  <div>
+                    <h2>Workflow Designer</h2>
+                    <p class="hint">The canvas shows business processing order, transaction boundaries, service calls, and failure handling.</p>
+                  </div>
+                  <button class="btn">Add Step</button>
+                </div>
+                <div class="flow" aria-label="Create payment workflow">
+                  <div class="step"><strong>Receive Request</strong><span>API input</span></div>
+                  <div class="step"><strong>Validate Merchant</strong><span>status and risk</span></div>
+                  <div class="step"><strong>Authorize Method</strong><span>processor approval</span></div>
+                  <div class="step"><strong>Capture Payment</strong><span>atomic transaction</span></div>
+                  <div class="step"><strong>Publish Event</strong><span>PaymentCaptured</span></div>
+                  <div class="step"><strong>Audit</strong><span>required trail</span></div>
+                  <div class="step"><strong>Return Status</strong><span>response DTO</span></div>
+                </div>
+              </div>
+            </section>
+
+            <section id="apis" class="section">
+              <div class="band">
+                <div class="band-title">
+                  <div>
+                    <h2>API Designer</h2>
+                    <p class="hint">Architects expose business workflows as API operations without hand-writing ePortal contracts.</p>
+                  </div>
+                  <button class="btn">Add API</button>
+                </div>
+                <div class="api-list">
+                  <div class="api"><span class="method">POST</span><strong>/payments</strong><span>CreatePayment</span></div>
+                  <div class="api"><span class="method get">GET</span><strong>/payments/{paymentId}</strong><span>GetPaymentStatus</span></div>
+                  <div class="api"><span class="method">POST</span><strong>/payments/{paymentId}/refund</strong><span>CreateRefund</span></div>
+                  <div class="api"><span class="method get">GET</span><strong>/merchants/{merchantId}/settlements</strong><span>ListSettlements</span></div>
+                </div>
+              </div>
+
+              <div class="band">
+                <div class="band-title"><h2>Events</h2><button class="btn">Add Event</button></div>
+                <div class="chip-row">
+                  <span class="chip info">PaymentAuthorized</span>
+                  <span class="chip info">PaymentCaptured</span>
+                  <span class="chip info">PaymentFailed</span>
+                  <span class="chip info">RefundCompleted</span>
+                  <span class="chip info">SettlementGenerated</span>
+                </div>
+              </div>
+            </section>
+
+            <section id="ir" class="section">
+              <div class="split">
+                <div class="band">
+                  <div class="band-title">
+                    <div>
+                      <h2>Canonical IR</h2>
+                      <p class="hint">This is the shared contract between greenfield design and the existing planner, generator, and validator pipeline.</p>
+                    </div>
+                    <button class="btn">Export JSON</button>
+                  </div>
+                  <pre id="ir-code"></pre>
+                </div>
+                <div class="band">
+                  <div class="band-title"><h2>Validation Report</h2><span class="chip warn">2 warnings</span></div>
+                  <div class="timeline">
+                    <div class="log"><span class="dot"></span><span>Application profile is complete and mapped to ClearPath MCP target.</span></div>
+                    <div class="log"><span class="dot"></span><span>Core entities include required identifiers and audit fields.</span></div>
+                    <div class="log"><span class="dot" style="background: var(--warn)"></span><span>Refund workflow needs explicit approval or auto-approval policy.</span></div>
+                    <div class="log"><span class="dot" style="background: var(--warn)"></span><span>Fraud service timeout is not configured for payment workflow.</span></div>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <section id="mapping" class="section">
+              <div class="band">
+                <div class="band-title">
+                  <div>
+                    <h2>Generated ClearPath Mapping</h2>
+                    <p class="hint">This is the trust view: every business object shows its generated technical destination.</p>
+                  </div>
+                  <button class="btn primary">Generate Artifacts</button>
+                </div>
+                <div class="mapping">
+                  <div class="map-row"><strong>Merchant entity</strong><span>-&gt;</span><span>DMSII MERCHANT dataset</span></div>
+                  <div class="map-row"><strong>Payment entity</strong><span>-&gt;</span><span>DMSII PAYMENT dataset + AB Suite class</span></div>
+                  <div class="map-row"><strong>CreatePayment workflow</strong><span>-&gt;</span><span>AB Suite authorization and capture transaction flow</span></div>
+                  <div class="map-row"><strong>POST /payments</strong><span>-&gt;</span><span>ePortal service operation + OpenAPI contract</span></div>
+                  <div class="map-row"><strong>PaymentCaptured event</strong><span>-&gt;</span><span>Kafka topic payments.captured + audit metric</span></div>
+                  <div class="map-row"><strong>Audit policy</strong><span>-&gt;</span><span>AuditLog structure, retention, masking controls</span></div>
+                </div>
+              </div>
+            </section>
+
+            <section id="pipeline" class="section">
+              <div class="band">
+                <div class="band-title">
+                  <div>
+                    <h2>Payment Gateway Delivery Pipeline</h2>
+                    <p class="hint">Each layer shows what is running, who can review it, and which output feeds the next step.</p>
+                  </div>
+                  <span class="chip good">Solution Generation completed</span>
+                </div>
+                <div class="pipeline-grid">
+                  <article class="layer-card">
+                    <div class="layer-head"><strong>01. Business Intent Layer</strong><span class="chip good">Done</span></div>
+                    <p>Captures the payment gateway goal in business language.</p>
+                    <div class="layer-output"><span>Intent: accept, authorize, refund, settle</span><span>Editable by: Business Analyst</span></div>
+                    <div class="role-row"><span class="chip info">BA</span><span class="chip">Product</span></div>
+                  </article>
+                  <article class="layer-card" id="layer-02-card">
+                    <div class="layer-head"><strong>02. Specification & Requirements Layer</strong><button class="layer-drill" type="button" data-detail="layer2-detail">Done</button></div>
+                    <p>Turns intent into functional needs, SLAs, acceptance criteria, and exception flows.</p>
+                    <div class="layer-output"><span>Requires: payment status, refund cap, 99.99% SLA</span><span>Change point: rules and acceptance criteria</span></div>
+                    <div class="role-row"><span class="chip info">BA</span><span class="chip">QA</span></div>
+                  </article>
+                  <article class="layer-card">
+                    <div class="layer-head"><strong>03. Service & Integration Architecture Layer</strong><span class="chip good">Done</span></div>
+                    <p>Defines APIs, events, processor integrations, and external timeout behavior.</p>
+                    <div class="layer-output"><span>APIs: /payments, /refunds, /settlements</span><span>Events: authorized, captured, failed</span></div>
+                    <div class="role-row"><span class="chip info">Architect</span><span class="chip">Designer</span></div>
+                  </article>
+                  <article class="layer-card">
+                    <div class="layer-head"><strong>04. Data, Security & Compliance Layer</strong><span class="chip good">Done</span></div>
+                    <p>Maps tokenized payment method data, audit needs, retention, and masking policy.</p>
+                    <div class="layer-output"><span>Controls: tokenization, OAuth2 scopes, audit trail</span><span>Compliance: PCI-aware payment records</span></div>
+                    <div class="role-row"><span class="chip info">Security</span><span class="chip">Compliance</span></div>
+                  </article>
+                  <article class="layer-card running">
+                    <div class="layer-head"><strong>05. Canonical IR Layer</strong><span class="chip warn">Running</span></div>
+                    <p>Normalizes business, service, data, and rule decisions into one canonical JSON contract.</p>
+                    <div class="progress-track"><div class="progress-fill" style="width: 68%;"></div></div>
+                    <div class="layer-output"><span>Building: entities, rules, workflow, APIs, events</span><span>Current check: refund policy warning</span></div>
+                    <div class="role-row"><span class="chip info">Architect</span><span class="chip">Designer</span></div>
+                  </article>
+                  <article class="layer-card" id="layer-06-card">
+                    <div class="layer-head"><strong>06. Knowledge Graph & Traceability Layer</strong><button class="layer-drill" type="button" data-detail="layer6-detail">Done</button></div>
+                    <p>Links requirements to rules, APIs, generated artifacts, tests, and approval decisions.</p>
+                    <div class="layer-output"><span>Trace: Requirement PG-004 -> RefundCap -> CreateRefund</span><span>Graph: 1,248 nodes, 3,842 relationships</span></div>
+                    <div class="role-row"><span class="chip info">BA</span><span class="chip">Architect</span><span class="chip">QA</span></div>
+                  </article>
+                  <article class="layer-card review">
+                    <div class="layer-head"><strong>07. Solution Design Layer</strong><span class="chip info">Queued</span></div>
+                    <p>Creates the target design for ClearPath, ePortal, events, transaction boundaries, and storage.</p>
+                    <div class="layer-output"><span>Next output: AB Suite classes and DMSII datasets</span><span>Review point: architect approval</span></div>
+                    <div class="role-row"><span class="chip info">Architect</span><span class="chip">Designer</span></div>
+                  </article>
+                  <article class="layer-card" id="layer-08-card">
+                    <div class="layer-head"><strong>08. Solution Generation Layer</strong><button class="layer-drill" type="button" data-detail="layer8-detail">Done</button></div>
+                    <p>Generates code, OpenAPI contracts, mappings, configuration, and event schemas.</p>
+                    <div class="layer-output"><span>Generated: PMODEL PublicInterchangeFile</span><span>Source: graph nodes and edges + schema validation</span></div>
+                    <div class="role-row"><span class="chip info">Designer</span><span class="chip">Developer</span></div>
+                  </article>
+                  <article class="layer-card review">
+                    <div class="layer-head"><strong>09. Validation & Quality Layer</strong><span class="chip info">Queued</span></div>
+                    <p>Runs rule validation, contract checks, security checks, and generated test scenarios.</p>
+                    <div class="layer-output"><span>Tests: payment success, payment failed, refund cap</span><span>Quality gate: no critical warnings</span></div>
+                    <div class="role-row"><span class="chip info">QA</span><span class="chip">Security</span></div>
+                  </article>
+                  <article class="layer-card review">
+                    <div class="layer-head"><strong>10. Packaging & Deployment Layer</strong><span class="chip info">Queued</span></div>
+                    <p>Packages generated assets with environment configuration and release notes.</p>
+                    <div class="layer-output"><span>Package: app bundle, OpenAPI, schema, runbook</span><span>Deploy target: ClearPath MCP</span></div>
+                    <div class="role-row"><span class="chip info">Release</span><span class="chip">Operations</span></div>
+                  </article>
+                  <article class="layer-card review">
+                    <div class="layer-head"><strong>11. Runtime & Operations Layer</strong><span class="chip info">Queued</span></div>
+                    <p>Defines monitoring, alerts, operational metrics, replay, and incident response.</p>
+                    <div class="layer-output"><span>Metrics: auth latency, capture failures, refund volume</span><span>Runbook: payment processor degraded</span></div>
+                    <div class="role-row"><span class="chip info">Operations</span><span class="chip">Support</span></div>
+                  </article>
+                  <article class="layer-card review">
+                    <div class="layer-head"><strong>12. Governance & Context Layer</strong><span class="chip info">Queued</span></div>
+                    <p>Keeps decisions, approvals, version history, standards, and reuse context attached.</p>
+                    <div class="layer-output"><span>Governance: approval log and design rationale</span><span>Context: reusable payment gateway patterns</span></div>
+                    <div class="role-row"><span class="chip info">Governance</span><span class="chip">All roles</span></div>
+                  </article>
+                </div>
+              </div>
+
+              <div class="band detail-panel" id="layer2-detail">
+                <div class="band-title">
+                  <div>
+                    <h2>Layer 02 Deep Dive: Specification & Requirements</h2>
+                    <p class="hint">Outcome of this layer before architecture starts: requirements are counted, classified, linked, and ready for review.</p>
+                  </div>
+                  <span class="chip good">Completed</span>
+                </div>
+
+                <div class="detail-metrics">
+                  <div class="metric"><strong>128</strong><span>Entities identified</span></div>
+                  <div class="metric"><strong>428</strong><span>Business rules</span></div>
+                  <div class="metric"><strong>76</strong><span>API candidates</span></div>
+                  <div class="metric"><strong>54</strong><span>Event schemas</span></div>
+                  <div class="metric"><strong>312</strong><span>Acceptance criteria</span></div>
+                </div>
+
+                <div class="split">
+                  <div class="band full-span">
+                    <div class="band-title"><h2>Requirement Outcomes</h2><button class="btn">Edit Requirements</button></div>
+                    <div class="detail-table">
+                      <div class="detail-row"><span>ID</span><span>Requirement</span><span>Generated outcome</span><span>Status</span></div>
+                      <div class="detail-row"><strong>PG-001</strong><span>Merchant can create a customer payment.</span><span>Payment entity, CreatePayment workflow, POST /payments</span><span class="chip good">Accepted</span></div>
+                      <div class="detail-row"><strong>PG-002</strong><span>Payment method must be authorized before capture.</span><span>Authorization entity, PaymentAuthorized event</span><span class="chip good">Accepted</span></div>
+                      <div class="detail-row"><strong>PG-003</strong><span>Users can check payment status.</span><span>GET /payments/{paymentId}, status field, response schema</span><span class="chip good">Accepted</span></div>
+                      <div class="detail-row"><strong>PG-004</strong><span>Refund cannot exceed captured payment amount.</span><span>RefundCap rule, CreateRefund validation, QA test case</span><span class="chip good">Accepted</span></div>
+                      <div class="detail-row"><strong>PG-005</strong><span>Merchant receives settlement visibility.</span><span>Settlement entity, ListSettlements API, SettlementGenerated event</span><span class="chip good">Accepted</span></div>
+                      <div class="detail-row"><strong>PG-006</strong><span>Gateway must meet 99.99% availability target.</span><span>SLA requirement, operations metric, alert threshold</span><span class="chip warn">Needs owner</span></div>
+                    </div>
+                  </div>
+
+                  <div class="band">
+                    <div class="band-title"><h2>Layer Outputs</h2><span class="chip info">Ready for Layer 03</span></div>
+                    <div class="artifact-grid">
+                      <div class="layer-output"><strong>Functional scope</strong><span>Create payment, authorize method, capture payment, refund payment, view settlements.</span></div>
+                      <div class="layer-output"><strong>Entity candidates</strong><span>Merchant, PaymentMethod, Payment, Authorization, Refund, Settlement.</span></div>
+                      <div class="layer-output"><strong>Rule candidates</strong><span>PositivePayment, ActiveMerchant, SupportedMethod, RefundCap.</span></div>
+                      <div class="layer-output"><strong>API candidates</strong><span>POST /payments, GET /payments/{paymentId}, POST /refund, GET /settlements.</span></div>
+                      <div class="layer-output"><strong>Schema candidates</strong><span>PaymentRequest, PaymentStatusResponse, RefundRequest, SettlementSummary, ErrorResponse.</span></div>
+                      <div class="layer-output"><strong>Quality criteria</strong><span>312 acceptance criteria, 486 trace links, 18 review actions, 0 blocker gaps.</span></div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="split">
+                  <div class="band">
+                    <div class="band-title"><h2>Acceptance Criteria</h2><span class="chip good">9 defined</span></div>
+                    <div class="timeline">
+                      <div class="log"><span class="dot"></span><span>Create payment returns a payment id and initial status.</span></div>
+                      <div class="log"><span class="dot"></span><span>Unsupported payment method is rejected before capture.</span></div>
+                      <div class="log"><span class="dot"></span><span>Refund amount above captured amount is rejected and audited.</span></div>
+                      <div class="log"><span class="dot"></span><span>Settlement event is generated after captured payment is eligible.</span></div>
+                    </div>
+                  </div>
+                  <div class="band">
+                    <div class="band-title"><h2>Open Review Points</h2><span class="chip warn">2</span></div>
+                    <div class="timeline">
+                      <div class="log"><span class="dot" style="background: var(--warn)"></span><span>Confirm whether refunds above a threshold require manual approval.</span></div>
+                      <div class="log"><span class="dot" style="background: var(--warn)"></span><span>Assign owner for SLA exception handling and escalation wording.</span></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="band detail-panel" id="layer6-detail">
+                <div class="band-title">
+                  <div>
+                    <h2>Layer 06 Deep Dive: Knowledge Graph & Traceability</h2>
+                    <p class="hint">Shows how requirements connect to business rules, APIs, schemas, generated artifacts, tests, approvals, and operations signals.</p>
+                  </div>
+                  <span class="chip good">Completed</span>
+                </div>
+
+                <div class="detail-metrics">
+                  <div class="metric"><strong>1,248</strong><span>Graph nodes</span></div>
+                  <div class="metric"><strong>3,842</strong><span>Relationships</span></div>
+                  <div class="metric"><strong>486</strong><span>Trace links</span></div>
+                  <div class="metric"><strong>128</strong><span>Requirement paths</span></div>
+                  <div class="metric"><strong>99.2%</strong><span>Coverage</span></div>
+                </div>
+
+                <div class="split">
+                  <div class="band full-span">
+                    <div class="band-title"><h2>Payment Gateway Knowledge Graph</h2><button class="btn">Export Graph</button></div>
+                    <div class="graph-wrap">
+                      <svg class="kg-svg" viewBox="0 0 980 520" role="img" aria-label="Knowledge graph linking payment gateway requirements to rules, APIs, schemas, tests, and artifacts">
+                        <defs>
+                          <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                            <path d="M 0 0 L 10 5 L 0 10 z" fill="#94a3b8"></path>
+                          </marker>
+                        </defs>
+                        <line class="kg-link" x1="160" y1="90" x2="315" y2="80"></line>
+                        <line class="kg-link" x1="160" y1="90" x2="315" y2="170"></line>
+                        <line class="kg-link" x1="160" y1="90" x2="315" y2="260"></line>
+                        <line class="kg-link" x1="160" y1="90" x2="315" y2="350"></line>
+                        <line class="kg-link" x1="455" y1="80" x2="585" y2="80"></line>
+                        <line class="kg-link" x1="455" y1="170" x2="585" y2="170"></line>
+                        <line class="kg-link" x1="455" y1="260" x2="585" y2="260"></line>
+                        <line class="kg-link" x1="455" y1="350" x2="585" y2="350"></line>
+                        <line class="kg-link" x1="725" y1="80" x2="805" y2="125"></line>
+                        <line class="kg-link" x1="725" y1="170" x2="805" y2="125"></line>
+                        <line class="kg-link" x1="725" y1="260" x2="805" y2="310"></line>
+                        <line class="kg-link" x1="725" y1="350" x2="805" y2="310"></line>
+                        <line class="kg-link" x1="225" y1="435" x2="585" y2="350"></line>
+                        <line class="kg-link" x1="225" y1="435" x2="585" y2="260"></line>
+
+                        <g class="kg-node intent" transform="translate(35 55)">
+                          <rect width="140" height="70" rx="8"></rect>
+                          <text x="14" y="28">Business Intent</text>
+                          <text class="small" x="14" y="48">Accept, refund, settle</text>
+                        </g>
+                        <g class="kg-node requirement" transform="translate(315 45)">
+                          <rect width="145" height="70" rx="8"></rect>
+                          <text x="14" y="27">PG-001</text>
+                          <text class="small" x="14" y="48">Create payment</text>
+                        </g>
+                        <g class="kg-node requirement" transform="translate(315 135)">
+                          <rect width="145" height="70" rx="8"></rect>
+                          <text x="14" y="27">PG-002</text>
+                          <text class="small" x="14" y="48">Authorize method</text>
+                        </g>
+                        <g class="kg-node requirement" transform="translate(315 225)">
+                          <rect width="145" height="70" rx="8"></rect>
+                          <text x="14" y="27">PG-004</text>
+                          <text class="small" x="14" y="48">Refund cap</text>
+                        </g>
+                        <g class="kg-node requirement" transform="translate(315 315)">
+                          <rect width="145" height="70" rx="8"></rect>
+                          <text x="14" y="27">PG-006</text>
+                          <text class="small" x="14" y="48">99.99% SLA</text>
+                        </g>
+                        <g class="kg-node api" transform="translate(585 45)">
+                          <rect width="145" height="70" rx="8"></rect>
+                          <text x="14" y="27">POST /payments</text>
+                          <text class="small" x="14" y="48">CreatePayment API</text>
+                        </g>
+                        <g class="kg-node schema" transform="translate(585 135)">
+                          <rect width="145" height="70" rx="8"></rect>
+                          <text x="14" y="27">PaymentRequest</text>
+                          <text class="small" x="14" y="48">Input schema</text>
+                        </g>
+                        <g class="kg-node rule" transform="translate(585 225)">
+                          <rect width="145" height="70" rx="8"></rect>
+                          <text x="14" y="27">RefundCap</text>
+                          <text class="small" x="14" y="48">Rule and test path</text>
+                        </g>
+                        <g class="kg-node test" transform="translate(585 315)">
+                          <rect width="145" height="70" rx="8"></rect>
+                          <text x="14" y="27">Ops Alert</text>
+                          <text class="small" x="14" y="48">SLA monitoring</text>
+                        </g>
+                        <g class="kg-node api" transform="translate(805 90)">
+                          <rect width="145" height="70" rx="8"></rect>
+                          <text x="14" y="27">AB Suite Flow</text>
+                          <text class="small" x="14" y="48">Generated artifact</text>
+                        </g>
+                        <g class="kg-node test" transform="translate(805 275)">
+                          <rect width="145" height="70" rx="8"></rect>
+                          <text x="14" y="27">QA Scenarios</text>
+                          <text class="small" x="14" y="48">Validation coverage</text>
+                        </g>
+                        <g class="kg-node schema" transform="translate(70 400)">
+                          <rect width="160" height="70" rx="8"></rect>
+                          <text x="14" y="27">Approval Log</text>
+                          <text class="small" x="14" y="48">Reviewer decisions</text>
+                        </g>
+                      </svg>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="split">
+                  <div class="band">
+                    <div class="band-title"><h2>Trace Paths</h2><span class="chip info">Top paths</span></div>
+                    <div class="table-scroll">
+                      <div class="detail-table">
+                        <div class="detail-row compact-row"><span>ID</span><span>Start</span><span>Connected path</span><span>Status</span></div>
+                        <div class="detail-row compact-row"><strong>TR-041</strong><span>PG-001 Create payment</span><span>Payment entity -> POST /payments -> CreatePayment workflow -> AB Suite Flow</span><span class="chip good">Linked</span></div>
+                        <div class="detail-row compact-row"><strong>TR-087</strong><span>PG-004 Refund cap</span><span>RefundCap rule -> CreateRefund API -> QA refund-overage scenario</span><span class="chip good">Linked</span></div>
+                        <div class="detail-row compact-row"><strong>TR-113</strong><span>PCI tokenization control</span><span>PaymentMethod token -> masking policy -> security validation case</span><span class="chip good">Linked</span></div>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="band">
+                    <div class="band-title"><h2>Graph Outcomes</h2><span class="chip good">Ready for design</span></div>
+                    <div class="artifact-grid">
+                      <div class="layer-output"><strong>Impact analysis</strong><span>Changing RefundCap affects 1 rule, 1 API, 3 tests, and 2 generated artifacts.</span></div>
+                      <div class="layer-output"><strong>Coverage insight</strong><span>99.2% of accepted requirements have downstream rules, APIs, schemas, or tests.</span></div>
+                      <div class="layer-output"><strong>Review insight</strong><span>18 reviewer decisions are attached to requirements and generated outputs.</span></div>
+                      <div class="layer-output"><strong>Neo4j-ready model</strong><span>Nodes and relationships can map to Requirement, Rule, API, Schema, Test, Artifact, and Decision labels.</span></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="band detail-panel" id="layer8-detail">
+                <div class="band-title">
+                  <div>
+                    <h2>Layer 08 Deep Dive: Solution Generation</h2>
+                    <p class="hint">Generates a PMODEL by reading knowledge graph nodes and edges, mapping them to AB Suite PMODEL elements, and applying schema validation.</p>
+                  </div>
+                  <span class="chip good">PMODEL generated</span>
+                </div>
+
+                <div class="detail-metrics">
+                  <div class="metric"><strong>1,248</strong><span>Input graph nodes</span></div>
+                  <div class="metric"><strong>3,842</strong><span>Input graph edges</span></div>
+                  <div class="metric"><strong>186</strong><span>PMODEL objects</span></div>
+                  <div class="metric"><strong>42</strong><span>Generated methods</span></div>
+                  <div class="metric"><strong>1</strong><span>XSD warning</span></div>
+                </div>
+
+                <div class="band">
+                  <div class="band-title"><h2>Generation Flow</h2><span class="chip info">SQLitePModelGenerator style</span></div>
+                  <div class="generation-flow">
+                    <div class="generation-step"><strong>1. Read graph facts</strong><span>Load Requirement, Entity, Rule, API, Schema, Workflow, and Artifact nodes.</span></div>
+                    <div class="generation-step"><strong>2. Traverse edges</strong><span>Follow IMPLEMENTS, PRODUCES, VALIDATES, CALLS, and OWNS relationships.</span></div>
+                    <div class="generation-step"><strong>3. Map PMODEL</strong><span>Create PublicInterchangeFile, MODEL, Segment OBJECT, data OBJECTs, and METHODs.</span></div>
+                    <div class="generation-step"><strong>4. Apply XSD</strong><span>Validate PMODEL XML against configured interchange schema.</span></div>
+                    <div class="generation-step"><strong>5. Package output</strong><span>Emit PaymentGateway_PModel.xml with metrics, trace links, and warnings.</span></div>
+                  </div>
+                </div>
+
+                <div class="split">
+                  <div class="band">
+                    <div class="band-title"><h2>Node & Edge Inputs</h2><button class="btn">View Source Graph</button></div>
+                    <div class="table-scroll">
+                      <div class="detail-table">
+                        <div class="detail-row compact-row"><span>Type</span><span>Count</span><span>Used for PMODEL generation</span><span>Status</span></div>
+                        <div class="detail-row compact-row"><strong>Entity nodes</strong><span>128</span><span>Generate PMODEL data OBJECT elements and attributes.</span><span class="chip good">Mapped</span></div>
+                        <div class="detail-row compact-row"><strong>Workflow nodes</strong><span>34</span><span>Generate Segment methods and transaction flow logic.</span><span class="chip good">Mapped</span></div>
+                        <div class="detail-row compact-row"><strong>Rule nodes</strong><span>428</span><span>Generate validation logic, guard clauses, and audit checks.</span><span class="chip good">Mapped</span></div>
+                        <div class="detail-row compact-row"><strong>API edges</strong><span>76</span><span>Connect ePortal operations to PMODEL methods.</span><span class="chip good">Mapped</span></div>
+                        <div class="detail-row compact-row"><strong>Trace edges</strong><span>486</span><span>Attach requirements and reviewer decisions to generated artifacts.</span><span class="chip good">Mapped</span></div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="band">
+                    <div class="band-title"><h2>XSD & Output Checks</h2><span class="chip warn">1 warning</span></div>
+                    <div class="artifact-grid">
+                      <div class="layer-output"><strong>XSD lookup</strong><span>No .xsd file found in the configured doc_demo/src schema folder during this pass.</span></div>
+                      <div class="layer-output"><strong>Schema stage</strong><span>Validation hook is shown as configured; demo marks generated XML structurally ready with XSD warning.</span></div>
+                      <div class="layer-output"><strong>Generator source</strong><span>Based on SQLitePModelGenerator reading graph facts from SQLite and Neo4j-populated knowledge data.</span></div>
+                      <div class="layer-output"><strong>Output artifact</strong><span>PaymentGateway_PModel.xml, generation metrics, and trace report.</span></div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="split">
+                  <div class="band">
+                    <div class="band-title"><h2>Generated PMODEL Preview</h2><span class="chip good">XML emitted</span></div>
+                    <pre class="pmodel-preview">&lt;PublicInterchangeFile SchemaVersion="1.0" Source="PaymentGateway-KnowledgeGraph"&gt;
+  &lt;LANGUAGE Name="LDL" /&gt;
+  &lt;MODEL Name="PAYMENT_GATEWAY_MODEL"
+         Author="COBOL-Migration-Hub"
+         PrimaryPresentationType="Graphical"&gt;
+    &lt;OBJECT Name="PaymentGatewaySegment" Stereotype="Segment"&gt;
+      &lt;OBJECT Name="Merchant" Primitive="AsClass" /&gt;
+      &lt;OBJECT Name="Payment" Primitive="AsClass" /&gt;
+      &lt;OBJECT Name="PaymentMethod" Primitive="AsClass" /&gt;
+      &lt;OBJECT Name="Authorization" Primitive="AsClass" /&gt;
+      &lt;OBJECT Name="Refund" Primitive="AsClass" /&gt;
+      &lt;OBJECT Name="Settlement" Primitive="AsClass" /&gt;
+      &lt;METHOD Name="CreatePayment" Language="LDL"&gt;
+        &lt;Logic&gt;ValidateMerchant; AuthorizePaymentMethod; CapturePayment;&lt;/Logic&gt;
+      &lt;/METHOD&gt;
+      &lt;METHOD Name="CreateRefund" Language="LDL"&gt;
+        &lt;Logic&gt;Apply RefundCap; Create audit event;&lt;/Logic&gt;
+      &lt;/METHOD&gt;
+    &lt;/OBJECT&gt;
+  &lt;/MODEL&gt;
+&lt;/PublicInterchangeFile&gt;</pre>
+                  </div>
+
+                  <div class="band">
+                    <div class="band-title"><h2>Generated Package Metrics</h2><span class="chip info">Demo output</span></div>
+                    <div class="timeline">
+                      <div class="log"><span class="dot"></span><span>Generated 186 PMODEL OBJECT elements from graph nodes.</span></div>
+                      <div class="log"><span class="dot"></span><span>Generated 42 METHOD elements from workflow and rule paths.</span></div>
+                      <div class="log"><span class="dot"></span><span>Attached 486 trace links back to requirements and decisions.</span></div>
+                      <div class="log"><span class="dot" style="background: var(--warn)"></span><span>XSD file not found in configured src folder; schema validation pending.</span></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="split">
+                <div class="band">
+                  <div class="band-title"><h2>Reviewer Console</h2><span class="chip warn">2 actions</span></div>
+                  <div class="timeline">
+                    <div class="log"><span class="dot"></span><span>Business analyst can edit the refund approval requirement before generation.</span></div>
+                    <div class="log"><span class="dot"></span><span>Architect can change processor timeout and retry pattern in the integration layer.</span></div>
+                    <div class="log"><span class="dot" style="background: var(--warn)"></span><span>Security review needed for token retention and masking policy.</span></div>
+                    <div class="log"><span class="dot" style="background: var(--warn)"></span><span>QA needs final acceptance criteria for failed authorization scenarios.</span></div>
+                  </div>
+                </div>
+                <div class="band">
+                  <div class="band-title"><h2>Trace Snapshot</h2><button class="btn">Open Trace Graph</button></div>
+                  <div class="mapping">
+                    <div class="map-row"><strong>Business intent</strong><span>-&gt;</span><span>CreatePayment workflow</span></div>
+                    <div class="map-row"><strong>Refund Cap rule</strong><span>-&gt;</span><span>CreateRefund API and validation test</span></div>
+                    <div class="map-row"><strong>PCI control</strong><span>-&gt;</span><span>PaymentMethod token field and masking rule</span></div>
+                    <div class="map-row"><strong>99.99% SLA</strong><span>-&gt;</span><span>Runtime alerts and retry policy</span></div>
+                  </div>
+                </div>
+              </div>
+            </section>
+          </div>
+
+          <aside class="panel" aria-label="Generation summary">
+            <div class="panel-title">
+              <div>
+                <h3>Generation Summary</h3>
+                <p class="hint">Live readiness for the selected application.</p>
+              </div>
+            </div>
+            <div class="metric-grid">
+              <div class="metric"><strong>6</strong><span>Entities</span></div>
+              <div class="metric"><strong>4</strong><span>Rules</span></div>
+              <div class="metric"><strong>4</strong><span>APIs</span></div>
+              <div class="metric"><strong>5</strong><span>Events</span></div>
+            </div>
+
+            <div class="panel-title" style="margin-top: 16px;">
+              <div>
+                <h3>Next Best Actions</h3>
+                <p class="hint">Suggested by the planner before artifact generation.</p>
+              </div>
+            </div>
+            <div class="timeline">
+              <div class="log"><span class="dot"></span><span>Approve the generated domain model.</span></div>
+              <div class="log"><span class="dot"></span><span>Add refund approval policy.</span></div>
+              <div class="log"><span class="dot"></span><span>Set external fraud service timeout.</span></div>
+              <div class="log"><span class="dot"></span><span>Generate OpenAPI and ClearPath mapping package.</span></div>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const sections = {
+      setup: ["Payment Gateway", "Set business intent, runtime target, SLA, and compliance posture."],
+      domain: ["Domain Model Designer", "Define entities and relationships in business language."],
+      rules: ["Business Rule Designer", "Capture deterministic validation, rejection, audit, and exception behavior."],
+      workflow: ["Workflow Designer", "Model the business transaction from API request to event publication."],
+      apis: ["API and Event Designer", "Expose workflows as API operations and define event contracts."],
+      ir: ["Canonical IR Review", "Inspect the shared IR used by the planner, generator, and validator agents."],
+      mapping: ["Generated Architecture Mapping", "Explain how business definitions become AB Suite, DMSII, ePortal, and MCP artifacts."],
+      pipeline: ["Delivery Pipeline", "Watch each layer transform business intent into governed, deployable payment gateway artifacts."]
+    };
+
+    const ir = {
+      application: {
+        name: "Payment Gateway",
+        domain: "Payments",
+        targetRuntime: "ClearPath MCP",
+        apiExposure: "ePortal",
+        sla: "99.99%",
+        dataSensitivity: "High"
+      },
+      entities: [
+        { name: "Merchant", fields: ["merchantId:string", "displayName:string", "status:enum", "riskTier:enum"] },
+        { name: "PaymentMethod", fields: ["methodId:string", "customerId:string", "type:enum", "token:string"] },
+        { name: "Payment", fields: ["paymentId:string", "merchantId:string", "methodId:string", "amount:decimal", "status:enum"] },
+        { name: "Authorization", fields: ["authorizationId:string", "paymentId:string", "result:enum", "authorizedAt:datetime"] },
+        { name: "Refund", fields: ["refundId:string", "paymentId:string", "amount:decimal", "reasonCode:enum"] },
+        { name: "Settlement", fields: ["settlementId:string", "merchantId:string", "amount:decimal", "status:enum"] }
+      ],
+      rules: [
+        { name: "PositivePayment", condition: "Payment.amount > 0", action: "REJECT", audit: true },
+        { name: "ActiveMerchant", condition: "Merchant.status = ACTIVE", action: "REJECT", audit: true },
+        { name: "SupportedMethod", condition: "PaymentMethod.type is supported", action: "REJECT", audit: true },
+        { name: "RefundCap", condition: "Refund.amount <= Payment.amount", action: "REJECT", audit: true }
+      ],
+      workflow: {
+        name: "CreatePayment",
+        steps: ["ReceiveRequest", "ValidateMerchant", "AuthorizePaymentMethod", "CapturePayment", "PublishPaymentCaptured", "Audit"]
+      },
+      apis: [
+        { method: "POST", path: "/payments", workflow: "CreatePayment", auth: "OAuth2:payments:create" },
+        { method: "GET", path: "/payments/{paymentId}", workflow: "GetPaymentStatus", auth: "OAuth2:payments:read" },
+        { method: "POST", path: "/payments/{paymentId}/refund", workflow: "CreateRefund", auth: "OAuth2:refunds:create" },
+        { method: "GET", path: "/merchants/{merchantId}/settlements", workflow: "ListSettlements", auth: "OAuth2:settlements:read" }
+      ],
+      events: [
+        { name: "PaymentAuthorized", destination: "kafka:payments.authorized" },
+        { name: "PaymentCaptured", destination: "kafka:payments.captured" },
+        { name: "PaymentFailed", destination: "kafka:payments.failed" },
+        { name: "RefundCompleted", destination: "kafka:refunds.completed" },
+        { name: "SettlementGenerated", destination: "kafka:settlements.generated" }
+      ]
+    };
+
+    document.getElementById("ir-code").textContent = JSON.stringify(ir, null, 2);
+
+    document.querySelectorAll(".nav-item").forEach((button) => {
+      button.addEventListener("click", () => {
+        const target = button.dataset.target;
+        document.querySelectorAll(".nav-item").forEach((item) => item.classList.remove("active"));
+        document.querySelectorAll(".section").forEach((section) => section.classList.remove("active"));
+        button.classList.add("active");
+        document.getElementById(target).classList.add("active");
+        document.getElementById("page-title").textContent = sections[target][0];
+        document.getElementById("page-subtitle").textContent = sections[target][1];
+      });
+    });
+
+    document.querySelectorAll(".layer-drill").forEach((button) => {
+      button.addEventListener("click", () => {
+        const detail = document.getElementById(button.dataset.detail);
+        if (!detail) return;
+        detail.classList.add("active");
+        detail.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+    });
+
+    document.getElementById("generate").addEventListener("click", () => {
+      document.querySelector('[data-target="ir"]').click();
+    });
+  </script>
+</body>
+</html>
