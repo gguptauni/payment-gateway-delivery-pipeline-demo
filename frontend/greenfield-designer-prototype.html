@@ -710,6 +710,33 @@
       font-size: 13px;
     }
 
+    .artifact-browser {
+      display: grid;
+      grid-template-columns: 280px minmax(0, 1fr);
+      gap: 14px;
+    }
+
+    .folder-tree {
+      background: #0f172a;
+      color: #dbeafe;
+      border: 1px solid #1e293b;
+      padding: 14px;
+      font-size: 13px;
+      line-height: 1.7;
+      overflow: auto;
+      min-height: 430px;
+    }
+
+    .folder-tree strong {
+      color: #bfdbfe;
+    }
+
+    .artifact-preview {
+      min-height: 430px;
+      background: #111827;
+      color: #d1fae5;
+    }
+
     @media (max-width: 1040px) {
       .shell { grid-template-columns: 1fr; }
       aside {
@@ -722,7 +749,7 @@
       nav { grid-template-columns: repeat(4, minmax(0, 1fr)); }
       .nav-item { grid-template-columns: 20px 1fr; }
       .nav-item .status { display: none; }
-      .workspace, .split, .pipeline-grid, .detail-metrics, .artifact-grid, .generation-flow { grid-template-columns: 1fr; }
+      .workspace, .split, .pipeline-grid, .detail-metrics, .artifact-grid, .generation-flow, .artifact-browser { grid-template-columns: 1fr; }
       .entity-grid, .grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .flow { grid-template-columns: repeat(2, minmax(120px, 1fr)); }
       .step:after { display: none; }
@@ -1262,7 +1289,7 @@
                     <div class="generation-step"><strong>2. Traverse edges</strong><span>Follow IMPLEMENTS, PRODUCES, VALIDATES, CALLS, and OWNS relationships.</span></div>
                     <div class="generation-step"><strong>3. Map PMODEL</strong><span>Create PublicInterchangeFile, MODEL, Segment OBJECT, data OBJECTs, and METHODs.</span></div>
                     <div class="generation-step"><strong>4. Apply XSD</strong><span>Validate PMODEL XML against configured interchange schema.</span></div>
-                    <div class="generation-step"><strong>5. Package output</strong><span>Emit PaymentGateway_PModel.xml with metrics, trace links, and warnings.</span></div>
+                    <div class="generation-step"><strong>5. Package output</strong><span>Emit MCP COBOL 85, AB Suite, ePortal, metrics, trace links, and warnings.</span></div>
                   </div>
                 </div>
 
@@ -1319,13 +1346,118 @@
                   </div>
 
                   <div class="band">
-                    <div class="band-title"><h2>Generated Package Metrics</h2><span class="chip info">Demo output</span></div>
+                    <div class="band-title"><h2>Generated Package Metrics</h2><button class="layer-drill" type="button" data-detail="layer8-artifacts">View Generated Artifacts</button></div>
                     <div class="timeline">
-                      <div class="log"><span class="dot"></span><span>Generated 186 PMODEL OBJECT elements from graph nodes.</span></div>
-                      <div class="log"><span class="dot"></span><span>Generated 42 METHOD elements from workflow and rule paths.</span></div>
+                      <div class="log"><span class="dot"></span><span>Generated MCP COBOL 85 program and copybook package from graph nodes.</span></div>
+                      <div class="log"><span class="dot"></span><span>Generated AB Suite model objects and ePortal service contracts.</span></div>
                       <div class="log"><span class="dot"></span><span>Attached 486 trace links back to requirements and decisions.</span></div>
                       <div class="log"><span class="dot" style="background: var(--warn)"></span><span>XSD file not found in configured src folder; schema validation pending.</span></div>
                     </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="band detail-panel" id="layer8-artifacts">
+                <div class="band-title">
+                  <div>
+                    <h2>Generated Artifacts</h2>
+                    <p class="hint">Sample output package created from Neo4j knowledge graph nodes and edges for the payment gateway demo.</p>
+                  </div>
+                  <span class="chip good">MCP COBOL 85 generated</span>
+                </div>
+
+                <div class="detail-metrics">
+                  <div class="metric"><strong>1</strong><span>MCP COBOL 85 program</span></div>
+                  <div class="metric"><strong>4</strong><span>Copybooks</span></div>
+                  <div class="metric"><strong>12</strong><span>AB Suite artifacts</span></div>
+                  <div class="metric"><strong>8</strong><span>ePortal artifacts</span></div>
+                  <div class="metric"><strong>486</strong><span>Trace links</span></div>
+                </div>
+
+                <div class="artifact-browser">
+                  <div class="folder-tree">
+                    <strong>generated-artifacts/</strong><br>
+                    &nbsp;&nbsp;<strong>MCP Artifacts/</strong><br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;<strong>MCP COBOL 85/</strong><br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;PAYGATE.cbl<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;PAYMENT-ROUTER.cbl<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<strong>copybooks/</strong><br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;PAYREQ.cpy<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;PAYRESP.cpy<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;MERCHANT.cpy<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;AUDITLOG.cpy<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<strong>jcl/</strong><br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;PAYGATE-COMPILE.jcl<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;PAYGATE-DEPLOY.jcl<br>
+                    &nbsp;&nbsp;<strong>AB Suite Artifacts/</strong><br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;PaymentGateway.model<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;PaymentGatewaySegment.ldl<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;CreatePayment.method<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;CreateRefund.method<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;RefundCap.rule<br>
+                    &nbsp;&nbsp;<strong>ePortal Artifacts/</strong><br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;payment-gateway-openapi.yaml<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;CreatePayment.service.json<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;GetPaymentStatus.service.json<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;CreateRefund.service.json<br>
+                    &nbsp;&nbsp;<strong>Traceability/</strong><br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;neo4j-trace-export.json<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;generation-metrics.json
+                  </div>
+
+                  <div>
+                    <div class="band-title"><h2>Sample MCP COBOL 85: PAYGATE.cbl</h2><span class="chip info">Generated from Neo4j</span></div>
+                    <pre class="artifact-preview">       IDENTIFICATION DIVISION.
+       PROGRAM-ID. PAYGATE.
+      * Generated from Neo4j graph facts:
+      *   Requirement PG-001 -> CreatePayment
+      *   Rule RefundCap -> CreateRefund
+      *   Entity Payment -> MCP COBOL 85 record
+
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       SOURCE-COMPUTER. MCP-HOST.
+       OBJECT-COMPUTER. MCP-HOST.
+
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       COPY PAYREQ.
+       COPY PAYRESP.
+       COPY MERCHANT.
+       COPY AUDITLOG.
+
+       01  WS-PAYMENT-STATUS       PIC X(12) VALUE SPACES.
+       01  WS-AUTHORIZATION-CODE   PIC X(16) VALUE SPACES.
+       01  WS-REFUND-ALLOWED       PIC X     VALUE "N".
+
+       PROCEDURE DIVISION.
+       MAIN-LOGIC.
+           PERFORM VALIDATE-MERCHANT
+           PERFORM AUTHORIZE-PAYMENT-METHOD
+           PERFORM CAPTURE-PAYMENT
+           PERFORM WRITE-AUDIT-EVENT
+           GOBACK.
+
+       VALIDATE-MERCHANT.
+           IF MERCHANT-STATUS NOT = "ACTIVE"
+              MOVE "REJECTED" TO WS-PAYMENT-STATUS
+              GOBACK
+           END-IF.
+
+       AUTHORIZE-PAYMENT-METHOD.
+           MOVE "AUTHORIZED" TO WS-PAYMENT-STATUS
+           MOVE "AUTH-FROM-GRAPH" TO WS-AUTHORIZATION-CODE.
+
+       CAPTURE-PAYMENT.
+           IF PAYMENT-AMOUNT &gt; ZERO
+              MOVE "CAPTURED" TO WS-PAYMENT-STATUS
+           ELSE
+              MOVE "FAILED" TO WS-PAYMENT-STATUS
+           END-IF.
+
+       WRITE-AUDIT-EVENT.
+           MOVE WS-PAYMENT-STATUS TO AUDIT-ACTION
+           MOVE "PAYMENT-GATEWAY" TO AUDIT-ACTOR.</pre>
                   </div>
                 </div>
               </div>
